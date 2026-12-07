@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and builds
+node_modules/
+dist/
+coverage/
+
+# Go
+bin/
+
+# OS
+.DS_Store
