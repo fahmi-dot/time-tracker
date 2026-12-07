@@ -42,3 +42,8 @@ Gunakan TLS untuk deployment remote. Jangan buka backend atau database ke intern
 ## Catatan implementasi
 
 Frontend memakai cookie/API same-origin pada deployment produksi. Set `VITE_API_BASE_URL` bila API berada pada origin berbeda dan konfigurasikan CORS secara ketat.
+
+## Known Limitations & Release Status
+- **API E2E Status:** Unverified at runtime. API tests and Go tests executed locally against mocks/handlers, but runtime integration with PostgreSQL has not been fully exercised via E2E test runs.
+- **QA Verdict:** Conditionally **NO-GO** (static verification & build only; database/Docker runtime excluded).
+- **Known issues:** Database schema application requires explicit migration execution against a live instance; integration tests pending.
