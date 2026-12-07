@@ -1,0 +1,8 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE IF NOT EXISTS projects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL CHECK (char_length(trim(name)) BETWEEN 1 AND 120), description text, archived_at timestamptz, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS time_entries (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), project_id uuid NOT NULL REFERENCES projects(id) ON DELETE RESTRICT, started_at timestamptz NOT NULL, ended_at timestamptz NOT NULL, duration_seconds integer NOT NULL CHECK (duration_seconds > 0), note text, source text NOT NULL CHECK(source IN ('timer','manual')), created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), CHECK (ended_at > started_at));
+CREATE TABLE IF NOT EXISTS active_timers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), singleton boolean NOT NULL DEFAULT true UNIQUE, project_id uuid NOT NULL REFERENCES projects(id) ON DELETE RESTRICT, started_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS sessions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), token_hash bytea UNIQUE NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, last_seen_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS timer_stop_idempotency (key text PRIMARY KEY CHECK (char_length(key) BETWEEN 1 AND 255), entry_id uuid NOT NULL REFERENCES time_entries(id) ON DELETE RESTRICT, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS entries_started_idx ON time_entries(started_at DESC,id);
+CREATE INDEX IF NOT EXISTS entries_project_started_idx ON time_entries(project_id,started_at DESC);
